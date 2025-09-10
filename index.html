@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema ACS - Monitoramento de Visitas Domiciliares</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>Sistema de Monitoramento ACS</h1>
+            <p class="header-subtitle">Gestão de Produtividade dos Agentes Comunitários de Saúde - Ituporanga/SC</p>
+        </header>
+
+        <!-- Tab System -->
+        <div class="tabs">
+            <button class="tab-button active" data-tab="insertion">Inserção de Dados</button>
+            <button class="tab-button" data-tab="dashboard">Dashboard de Consulta</button>
+        </div>
+
+        <!-- Tab Content 1: Data Insertion -->
+        <div id="insertion" class="tab-content active">
+            <!-- Health Unit Management Section (Collapsible) -->
+            <section class="card unit-management-section">
+                <div class="card__header collapsible-header" id="unitManagementHeader">
+                    <div class="collapsible-title">
+                        <h2>Gerenciamento de Unidades de Saúde</h2>
+                        <span class="collapse-icon">▼</span>
+                    </div>
+                </div>
+                <div class="card__body collapsible-content" id="unitManagementContent">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="newUnitName" class="form-label">Nova Unidade de Saúde</label>
+                            <input type="text" id="newUnitName" class="form-control" placeholder="Nome da nova unidade">
+                        </div>
+                        <div class="form-group">
+                            <button type="button" class="btn btn--primary" id="addUnitBtn">Adicionar Unidade</button>
+                        </div>
+                    </div>
+                    <div class="units-list" id="unitsList">
+                        <!-- Units will be populated here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Search Section -->
+            <section class="card search-section">
+                <div class="card__header">
+                    <h2>Busca nos Registros Cadastrados</h2>
+                </div>
+                <div class="card__body">
+                    <div class="search-filters">
+                        <div class="form-group">
+                            <label for="insertionSearchName" class="form-label">Buscar por Nome</label>
+                            <input type="text" id="insertionSearchName" class="form-control" placeholder="Digite o nome do ACS">
+                        </div>
+                        <div class="form-group">
+                            <label for="insertionFilterUnit" class="form-label">Filtrar por Unidade</label>
+                            <select id="insertionFilterUnit" class="form-control">
+                                <option value="">Todas as unidades</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <button type="button" class="btn btn--secondary" id="clearInsertionFilters">Limpar Filtros</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ACS Registration Form -->
+            <section class="card registration-section">
+                <div class="card__header">
+                    <h2>Cadastro de ACS</h2>
+                </div>
+                <div class="card__body">
+                    <div id="successMessage" class="success-message hidden">
+                        Registro salvo com sucesso!
+                    </div>
+                    <form id="acsForm" class="registration-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="acsName" class="form-label">Nome do ACS *</label>
+                                <input type="text" id="acsName" class="form-control" required placeholder="Nome completo do ACS">
+                            </div>
+                            <div class="form-group">
+                                <label for="healthUnit" class="form-label">Unidade de Saúde *</label>
+                                <select id="healthUnit" class="form-control" required>
+                                    <option value="">Selecione uma unidade</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="startDate" class="form-label">Data de Início *</label>
+                                <input type="date" id="startDate" class="form-control" required readonly>
+                            </div>
+                            <div class="form-group">
+                                <label for="endDate" class="form-label">Data de Fim *</label>
+                                <input type="date" id="endDate" class="form-control" required readonly>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="totalVisitas" class="form-label">Total de Visitas Realizadas *</label>
+                                <input type="number" id="totalVisitas" class="form-control" min="0" required placeholder="Número de visitas">
+                            </div>
+                            <div class="form-group">
+                                <label for="familiasCadastradas" class="form-label">Total de Famílias Cadastradas *</label>
+                                <input type="number" id="familiasCadastradas" class="form-control" min="0" required placeholder="Número de famílias">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="pessoasCadastradas" class="form-label">Total de Pessoas Cadastradas *</label>
+                                <input type="number" id="pessoasCadastradas" class="form-control" min="0" required placeholder="Número de pessoas">
+                            </div>
+                            <div class="form-group">
+                                <label for="dataAtualizacao" class="form-label">Data de Atualização dos Dados *</label>
+                                <input type="date" id="dataAtualizacao" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="relatorioAssinaturas" class="form-label">Relatório de Assinaturas (%) *</label>
+                                <input type="number" id="relatorioAssinaturas" class="form-control" min="0" max="100" step="0.1" required placeholder="0-100">
+                            </div>
+                            <div class="form-group">
+                                <label for="ipm" class="form-label">IPM (%) *</label>
+                                <input type="number" id="ipm" class="form-control" min="0" max="100" step="0.1" required placeholder="0-100">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="reunioesEquipe" class="form-label">Reuniões de Equipe (%) *</label>
+                                <input type="number" id="reunioesEquipe" class="form-control" min="0" max="100" step="0.1" required placeholder="0-100">
+                            </div>
+                            <div class="form-group">
+                                <label for="acoesComunitarias" class="form-label">Ações Comunitárias/Campanhas (%) *</label>
+                                <input type="number" id="acoesComunitarias" class="form-control" min="0" max="100" step="0.1" required placeholder="0-100">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn--primary btn--full-width">
+                            <span id="submitText">Adicionar Registro</span>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Records List -->
+            <section class="card records-section">
+                <div class="card__header">
+                    <h2>Registros Cadastrados</h2>
+                </div>
+                <div class="card__body">
+                    <div id="recordsList" class="records-list">
+                        <!-- Records will be populated here -->
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Tab Content 2: Dashboard -->
+        <div id="dashboard" class="tab-content">
+            <!-- General Statistics -->
+            <section class="stats-overview">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalACS">0</div>
+                        <div class="stat-label">Total de ACS</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalVisitas">0</div>
+                        <div class="stat-label">Total de Visitas</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalFamilias">0</div>
+                        <div class="stat-label">Total de Famílias</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalPessoas">0</div>
+                        <div class="stat-label">Total de Pessoas</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">26.525</div>
+                        <div class="stat-label">População Ituporanga/SC</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="coberturaVisitas">0%</div>
+                        <div class="stat-label">Cobertura de Visitas</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="mediaPerformance">0%</div>
+                        <div class="stat-label">Média de Performance</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chart Section -->
+            <section class="card chart-section">
+                <div class="card__header">
+                    <h2 id="chartTitle">Performance Geral por Unidade</h2>
+                    <div id="chartBreadcrumb" class="chart-breadcrumb"></div>
+                </div>
+                <div class="card__body">
+                    <div class="chart-container" style="position: relative; height: 400px;">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                    <div class="chart-controls">
+                        <button id="backButton" class="btn btn--secondary hidden">Voltar</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Search and Filters -->
+            <section class="card search-section">
+                <div class="card__header">
+                    <h2>Busca e Filtros</h2>
+                </div>
+                <div class="card__body">
+                    <div class="search-filters">
+                        <div class="form-group">
+                            <label for="searchName" class="form-label">Buscar por Nome</label>
+                            <input type="text" id="searchName" class="form-control" placeholder="Digite o nome do ACS">
+                        </div>
+                        <div class="form-group">
+                            <label for="filterUnit" class="form-label">Filtrar por Unidade</label>
+                            <select id="filterUnit" class="form-control">
+                                <option value="">Todas as unidades</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <button type="button" class="btn btn--secondary" id="clearFilters">Limpar Filtros</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Legend -->
+            <section class="legend">
+                <h3>Legenda de Performance</h3>
+                <div class="legend-items">
+                    <div class="legend-item">
+                        <span class="legend-color legend-color--success"></span>
+                        <span>≥ 90% - Excelente</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color legend-color--warning"></span>
+                        <span>50% - 89% - Atenção</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color legend-color--error"></span>
+                        <span>&lt; 50% - Crítico</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Data Display -->
+            <div id="dataDisplay" class="data-display">
+                <!-- Data will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Record Modal -->
+    <div id="editModal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Editar Registro</h3>
+                <button class="modal-close" id="closeEditModal">&times;</button>
+            </div>
+            <form id="editForm" class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editAcsName" class="form-label">Nome do ACS *</label>
+                        <input type="text" id="editAcsName" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editHealthUnit" class="form-label">Unidade de Saúde *</label>
+                        <select id="editHealthUnit" class="form-control" required>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editTotalVisitas" class="form-label">Total de Visitas *</label>
+                        <input type="number" id="editTotalVisitas" class="form-control" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editFamiliasCadastradas" class="form-label">Total de Famílias *</label>
+                        <input type="number" id="editFamiliasCadastradas" class="form-control" min="0" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editPessoasCadastradas" class="form-label">Total de Pessoas *</label>
+                        <input type="number" id="editPessoasCadastradas" class="form-control" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editDataAtualizacao" class="form-label">Data de Atualização *</label>
+                        <input type="date" id="editDataAtualizacao" class="form-control" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editRelatorioAssinaturas" class="form-label">Relatório de Assinaturas (%) *</label>
+                        <input type="number" id="editRelatorioAssinaturas" class="form-control" min="0" max="100" step="0.1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editIpm" class="form-label">IPM (%) *</label>
+                        <input type="number" id="editIpm" class="form-control" min="0" max="100" step="0.1" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editReunioes" class="form-label">Reuniões de Equipe (%) *</label>
+                        <input type="number" id="editReunioes" class="form-control" min="0" max="100" step="0.1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editAcoes" class="form-label">Ações Comunitárias (%) *</label>
+                        <input type="number" id="editAcoes" class="form-control" min="0" max="100" step="0.1" required>
+                    </div>
+                </div>
+            </form>
+            <div class="modal-footer">
+                <button type="button" class="btn btn--secondary" id="cancelEdit">Cancelar</button>
+                <button type="button" class="btn btn--primary" id="saveEdit">Salvar Alterações</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Unit Modal -->
+    <div id="editUnitModal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Editar Unidade de Saúde</h3>
+                <button class="modal-close" id="closeEditUnitModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="editUnitName" class="form-label">Nome da Unidade *</label>
+                    <input type="text" id="editUnitName" class="form-control" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn--secondary" id="cancelEditUnit">Cancelar</button>
+                <button type="button" class="btn btn--primary" id="saveEditUnit">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
